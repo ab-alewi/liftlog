@@ -1052,7 +1052,7 @@ function renderToday(){
   banner.className='banner';
   banner.style.setProperty('--plate', PLATE[state.day]);
   const deload = isDeload(), wk = cycleWeek();
-  banner.innerHTML = `<div class="plate-dot"></div><div class="main"><b>${DAYNAMES[state.day]} — ${p.title}</b><span>${p.sub}</span></div>
+  banner.innerHTML = `<div class="plate-dot"></div><div class="main"><b>${ROTATION.includes(state.day)?'Workout '+state.day+'/6 — ':''}${p.title}</b><span>${p.sub}</span></div>
     <div class="cycle-row"><div class="wk">Round ${wk} of 7 · ${MODE[wk]} · ${sessionInRound()}/6</div>
       <button class="switch${deload?' on':''}" id="deloadsw" aria-label="Deload week">Deload <i></i></button></div>
     ${deload?`<div class="deload-hint">Deload round: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Walk instead of HIIT/bike. Do the Sunday mobility flow 3× this round.</div>`:''}`;
@@ -1251,7 +1251,7 @@ function renderHistory(){
     const sessionDay = logs[0].day!==undefined ? logs[0].day : jsDay;
     const title = PROGRAM[sessionDay] ? PROGRAM[sessionDay].title.split('—')[0].trim() : '';
     const dl = logs.some(l=>l.deload) ? ' · Deload' : '';
-    el.innerHTML=`<button>${d} · ${DAYNAMES[jsDay]}${title?' · '+title:''}${dl}<span class="cnt">${logs.length} sets ›</span></button><div class="detail"></div>`;
+    el.innerHTML=`<button>${d}${title?' · '+title:''}${dl}<span class="cnt">${logs.length} sets ›</span></button><div class="detail"></div>`;
     const det=el.querySelector('.detail');
     // exercises in the order they were performed that day (by first logged set)
     const order=[]; const byEx={};
@@ -1362,7 +1362,7 @@ document.getElementById('tab-export').onclick=()=>setTab('export');
 
 const dp=document.getElementById('daypick');
 [1,2,3,4,5,6,0].forEach(d=>{const o=document.createElement('option');o.value=d;
-  o.textContent=DAYNAMES[d].slice(0,3)+' · '+PROGRAM[d].title.split('—')[0].trim();dp.appendChild(o)});
+  o.textContent=(d?d+' · ':'')+PROGRAM[d].title.split('—')[0].trim();dp.appendChild(o)});
 dp.value=state.day;
 dp.onchange=()=>{state.day=+dp.value;state.sets={};setTab('today');};
 
