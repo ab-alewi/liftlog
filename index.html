@@ -627,7 +627,7 @@ const INFO = {
            '20 seconds as hard as you can, 10 seconds easy.',
            'Repeat for the rest of the 10 minutes.',
            'Raise the level for the hard parts if you can.'],
-    tip:'In a deload week: walk instead.'},
+    tip:'In a deload round: walk instead.'},
   leg_ext:{photo:'legext', q:'leg extension machine form',
     steps:['Knees in line with the machine\'s pivot (red + mark).',
            'Roller pad just above your ankles.',
@@ -787,23 +787,43 @@ const daysBetween = (a,b)=>Math.round((b-a)/DAY_MS);
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}}
 
-/* ---------- 7-week cycle: weeks 1-5 Build, 6 Push, 7 Deload ---------- */
+/* ---------- 7-round cycle, every-other-day friendly ----------
+   A "round" = one pass through the 6 training days (Chest → Pull → Shoulders → Legs → Arms → Gap).
+   Rounds 1-5 Build, 6 Push, 7 Deload. Counted from logged sessions, not calendar weeks,
+   so skipped days never push you into a deload early. Logs are untouched; only a small setting is kept. */
 const MODE = ['','Build','Build','Build','Build','Build','Push','Deload'];
-function cycleStart(){
-  const s = lsGet('liftlog.cycleStart');
-  if(s) return dateFromStr(s);
-  const dates = state.logs.map(l=>l.date).sort();   // default: week of your first logged session
-  return mondayOf(dates.length?dateFromStr(dates[0]):new Date());
+const ROTATION = [1,2,3,4,5,6];                 // Mon..Sat plan days; Sunday mobility sits outside the rotation
+const sessionDayOf = l => (l.day!==undefined ? l.day : dateFromStr(l.date).getDay());
+/* training-session dates (one per date), oldest first: [{date, day}] */
+function trainingSessions(){
+  const by={};
+  state.logs.forEach(l=>{ const d=sessionDayOf(l); if(d>=1&&d<=6&&!by[l.date]) by[l.date]=d; });
+  return Object.keys(by).sort().map(date=>({date, day:by[date]}));
 }
-function cycleWeek(){
-  const n = Math.floor(daysBetween(cycleStart(), mondayOf(new Date()))/7);
-  return ((n%7)+7)%7+1;
+function rotAnchor(){ try{ return JSON.parse(lsGet('liftlog.rotAnchor')||'null'); }catch(e){ return null; } }
+/* sessions completed before today that count toward the cycle */
+function sessionsDone(){
+  const a=rotAnchor(), today=todayStr();
+  const n = trainingSessions().filter(s=>s.date<today && (!a || s.date>=a.date)).length;
+  return n + (a ? a.offset : 0);
 }
+function rotIndex(){ return Math.floor(sessionsDone()/ROTATION.length); }     // absolute round number, 0-based
+function cycleWeek(){ return (rotIndex()%7)+1; }                              // 1..7
+function sessionInRound(){ return sessionsDone()%ROTATION.length + 1; }       // 1..6
 function isDeload(){
-  const mon = strFromDate(mondayOf(new Date()));
   try{ const o = JSON.parse(lsGet('liftlog.deloadOverride')||'null');
-    if(o && o.monday===mon) return !!o.on; }catch(e){}
+    if(o && o.rot===rotIndex()) return !!o.on; }catch(e){}
   return cycleWeek()===7;
+}
+/* which workout is up today: what you logged today, else the one after your last session */
+function nextDay(){
+  const today=todayStr();
+  const t = state.logs.find(l=>l.date===today && sessionDayOf(l)>=1 && sessionDayOf(l)<=6);
+  if(t) return sessionDayOf(t);
+  const past = trainingSessions().filter(s=>s.date<today);
+  if(!past.length) return 1;
+  const i = ROTATION.indexOf(past[past.length-1].day);
+  return ROTATION[(i+1)%ROTATION.length];
 }
 
 /* ---------- weight helpers ---------- */
@@ -981,16 +1001,15 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && rtInt)
 /* ---------- week chip ---------- */
 function renderWeekChip(){
   const c=document.getElementById('weekchip');
-  c.textContent = isDeload() ? 'Deload' : 'Wk '+cycleWeek()+'/7';
+  c.textContent = isDeload() ? 'Deload' : 'Rd '+cycleWeek()+'/7';
   c.classList.toggle('deload', isDeload());
 }
 document.getElementById('weekchip').onclick = ()=>{
-  const n = prompt('Which week of your 7-week cycle is this? (1–7)\n1–5 Build · 6 Push · 7 Deload', cycleWeek());
+  const n = prompt('Which round of your 7-round cycle are you in? (1–7)\n1 round = all 6 workouts · 1–5 Build · 6 Push · 7 Deload\nToday starts that round.', cycleWeek());
   if(n===null) return;
   const k = parseInt(n,10);
   if(!(k>=1&&k<=7)){ alert('Enter a number from 1 to 7.'); return; }
-  const start = mondayOf(new Date()); start.setDate(start.getDate()-(k-1)*7);
-  lsSet('liftlog.cycleStart', strFromDate(start));
+  lsSet('liftlog.rotAnchor', JSON.stringify({date:todayStr(), offset:(k-1)*ROTATION.length}));
   lsSet('liftlog.deloadOverride', null);
   state.sets={}; renderWeekChip(); setTab(state.tab);
 };
@@ -1034,17 +1053,17 @@ function renderToday(){
   banner.style.setProperty('--plate', PLATE[state.day]);
   const deload = isDeload(), wk = cycleWeek();
   banner.innerHTML = `<div class="plate-dot"></div><div class="main"><b>${DAYNAMES[state.day]} — ${p.title}</b><span>${p.sub}</span></div>
-    <div class="cycle-row"><div class="wk">Week ${wk} of 7 · ${MODE[wk]}</div>
+    <div class="cycle-row"><div class="wk">Round ${wk} of 7 · ${MODE[wk]} · ${sessionInRound()}/6</div>
       <button class="switch${deload?' on':''}" id="deloadsw" aria-label="Deload week">Deload <i></i></button></div>
-    ${deload?`<div class="deload-hint">Deload week: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Walk instead of HIIT/bike. Do the Sunday mobility flow 3× this week.</div>`:''}`;
+    ${deload?`<div class="deload-hint">Deload round: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Walk instead of HIIT/bike. Do the Sunday mobility flow 3× this round.</div>`:''}`;
   v.appendChild(banner);
   banner.querySelector('#deloadsw').onclick = ()=>{
-    lsSet('liftlog.deloadOverride', JSON.stringify({monday:strFromDate(mondayOf(new Date())), on:!deload}));
+    lsSet('liftlog.deloadOverride', JSON.stringify({rot:rotIndex(), on:!deload}));
     state.sets={}; renderWeekChip(); renderToday();
   };
 
   // in a deload week, the plan swaps HIIT / bike for walking
-  const DELOAD_SWAP = {hiit:'Deload week: easy walk instead of HIIT', z3_bike:'Deload week: easy walk instead of the bike'};
+  const DELOAD_SWAP = {hiit:'Deload round: easy walk instead of HIIT', z3_bike:'Deload round: easy walk instead of the bike'};
 
   p.ex.forEach(baseEx=>{
     const ex = effEx(baseEx);
@@ -1348,7 +1367,8 @@ dp.value=state.day;
 dp.onchange=()=>{state.day=+dp.value;state.sets={};setTab('today');};
 
 /* boot */
-openDB().then(getAllLogs).then(logs=>{state.logs=logs;loadSwaps();renderWeekChip();setTab('today');});
+openDB().then(getAllLogs).then(logs=>{state.logs=logs;state.day=nextDay();dp.value=state.day;
+  loadSwaps();renderWeekChip();setTab('today');});
 </script>
 <script>
 /* Offline support: register service worker (requires hosting over https) */
