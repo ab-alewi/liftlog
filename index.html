@@ -173,6 +173,7 @@ main{padding:0 12px}
 .switch.on i{background:var(--accent)}
 .switch.on i::after{left:21px;background:#1A1200}
 .deload-hint{flex-basis:100%;margin-top:8px;font-size:.8rem;color:var(--accent);line-height:1.45}
+.st-tick{width:48px;height:44px;margin-left:8px}
 .ex-reco{margin-top:4px;font-size:.8rem;font-weight:700;color:var(--done)}
 .reco{flex-basis:100%;margin-top:8px;font-size:.8rem;color:var(--muted);line-height:1.45}
 .reco.rest{color:var(--accent)}
@@ -800,7 +801,8 @@ const sessionDayOf = l => (l.day!==undefined ? l.day : dateFromStr(l.date).getDa
 /* training-session dates (one per date), oldest first: [{date, day}] */
 function trainingSessions(){
   const by={};
-  state.logs.forEach(l=>{ const d=sessionDayOf(l); if(d>=1&&d<=6&&!by[l.date]) by[l.date]=d; });
+  state.logs.forEach(l=>{ if(String(l.exerciseId).startsWith('stretch')) return;   // a stretch alone isn't a session
+    const d=sessionDayOf(l); if(d>=1&&d<=6&&!by[l.date]) by[l.date]=d; });
   return Object.keys(by).sort().map(date=>({date, day:by[date]}));
 }
 function rotAnchor(){ try{ return JSON.parse(lsGet('liftlog.rotAnchor')||'null'); }catch(e){ return null; } }
@@ -1261,7 +1263,22 @@ function renderToday(){
       const hb = document.createElement('button'); hb.className='how-btn'; hb.textContent='How';
       hb.setAttribute('aria-label','How to do the '+S.name);
       hb.onclick = ()=>openHow({name:S.name, type:'cardio', id:'stretch'+n}, S);
-      row.appendChild(hb); st.appendChild(row);
+      // tick to log the stretch, so it shows in History
+      const sid='stretch'+n, sname='Stretch · '+S.name;
+      const tick=document.createElement('button'); tick.className='btn-done st-tick';
+      const paintTick=()=>{ const done=state.logs.find(l=>l.date===todayStr()&&l.exerciseId===sid);
+        tick.textContent=done?'✓':'○'; tick.style.background=done?'var(--done)':''; tick.style.color=done?'#04140B':''; };
+      tick.setAttribute('aria-label','Mark '+S.name+' done');
+      tick.onclick=async()=>{
+        unlockAudio(); haptic(1);
+        const done=state.logs.find(l=>l.date===todayStr()&&l.exerciseId===sid);
+        if(done){ if(!confirm('Un-tick this stretch?')) return;
+          await deleteLog(done.id); state.logs=state.logs.filter(l=>l.id!==done.id); paintTick(); return; }
+        const entry={date:todayStr(), day:state.day, exerciseId:sid, exerciseName:sname, setIndex:0, weight:0, reps:0, ts:Date.now()};
+        entry.id=await addLog(entry); state.logs.push(entry); paintTick();
+      };
+      paintTick();
+      row.append(hb, tick); st.appendChild(row);
     });
     if(!list.length) st.insertAdjacentHTML('beforeend', `<div class="ex-note">${p.stretch}</div>`);
     v.appendChild(st);
