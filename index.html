@@ -173,6 +173,8 @@ main{padding:0 12px}
 .switch.on i{background:var(--accent)}
 .switch.on i::after{left:21px;background:#1A1200}
 .deload-hint{flex-basis:100%;margin-top:8px;font-size:.8rem;color:var(--accent);line-height:1.45}
+.reco{flex-basis:100%;margin-top:8px;font-size:.8rem;color:var(--muted);line-height:1.45}
+.reco.rest{color:var(--accent)}
 .stall{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(224,91,91,.1);
   border:1px solid rgba(224,91,91,.4);color:#F0A0A0;font-size:.8rem;line-height:1.4}
 .stall button{display:block;margin-top:6px;min-height:40px;padding:0 12px;border:none;border-radius:8px;
@@ -1044,6 +1046,21 @@ document.getElementById('howsheet').onclick = e=>{ if(e.target.id==='howsheet') 
 /* ============================================================
    TODAY view
    ============================================================ */
+/* what the history says about today: last session, gap, rest advice (every other day) */
+function recommendation(){
+  const today=todayStr();
+  if(state.logs.some(l=>l.date===today)) return null;          // already training today
+  const past=trainingSessions().filter(s=>s.date<today);
+  if(!past.length) return null;
+  const last=past[past.length-1];
+  const gap=daysBetween(dateFromStr(last.date), dateFromStr(today));
+  const lastName=PROGRAM[last.day].title.split('—')[0].trim();
+  const nextName=PROGRAM[nextDay()].title.split('—')[0].trim();
+  const ago = gap===1?'yesterday':gap+' days ago';
+  if(gap<=1) return {rest:true, text:`Last: ${lastName} ${ago}. Rest day recommended — next up is ${nextName}. You can still train it if you feel fresh.`};
+  if(gap>=5) return {rest:false, text:`Last: ${lastName} ${ago}. Next up: ${nextName}. It's been a while, so start at last time's weights and focus on form.`};
+  return {rest:false, text:`Last: ${lastName} ${ago}. Today: ${nextName}.`};
+}
 function renderToday(){
   const v = document.getElementById('view');
   const p = PROGRAM[state.day];
@@ -1056,6 +1073,8 @@ function renderToday(){
     <div class="cycle-row"><div class="wk">Round ${wk} of 7 · ${MODE[wk]} · ${sessionInRound()}/6</div>
       <button class="switch${deload?' on':''}" id="deloadsw" aria-label="Deload week">Deload <i></i></button></div>
     ${deload?`<div class="deload-hint">Deload round: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Walk instead of HIIT/bike. Do the Sunday mobility flow 3× this round.</div>`:''}`;
+  const rc=recommendation();
+  if(rc) banner.insertAdjacentHTML('beforeend',`<div class="reco${rc.rest?' rest':''}">${rc.rest?'😴 ':'▶ '}${rc.text}</div>`);
   v.appendChild(banner);
   banner.querySelector('#deloadsw').onclick = ()=>{
     lsSet('liftlog.deloadOverride', JSON.stringify({rot:rotIndex(), on:!deload}));
@@ -1367,6 +1386,12 @@ dp.value=state.day;
 dp.onchange=()=>{state.day=+dp.value;state.sets={};setTab('today');};
 
 /* boot */
+let bootDate=todayStr();
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible' || todayStr()===bootDate) return;
+  bootDate=todayStr(); state.day=nextDay(); dp.value=state.day; state.sets={};
+  loadSwaps(); renderWeekChip(); setTab('today');
+});
 openDB().then(getAllLogs).then(logs=>{state.logs=logs;state.day=nextDay();dp.value=state.day;
   loadSwaps();renderWeekChip();setTab('today');});
 </script>
