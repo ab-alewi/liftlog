@@ -173,6 +173,7 @@ main{padding:0 12px}
 .switch.on i{background:var(--accent)}
 .switch.on i::after{left:21px;background:#1A1200}
 .deload-hint{flex-basis:100%;margin-top:8px;font-size:.8rem;color:var(--accent);line-height:1.45}
+.ex-reco{margin-top:4px;font-size:.8rem;font-weight:700;color:var(--done)}
 .reco{flex-basis:100%;margin-top:8px;font-size:.8rem;color:var(--muted);line-height:1.45}
 .reco.rest{color:var(--accent)}
 .stall{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(224,91,91,.1);
@@ -875,6 +876,18 @@ function initSets(ex){
   const todays = logsFor(ex.id).filter(l=>l.date===todayStr()).sort((a,b)=>a.setIndex-b.setIndex);
   let n = deload ? Math.min(2,ex.sets) : ex.sets;
   todays.forEach(t=>{ n=Math.max(n,t.setIndex+1); });
+  // progressive overload: recommend today's kg/reps from the last normal session
+  const prog = !deload && base && !base.deload && ex.type!=='cardio';
+  const topped = prog && base.sets.length>=ex.sets && base.sets.every(x=>x.reps>=ex.repsMax);
+  const inc = INC[ex.type]||0;
+  state.reco = state.reco||{};
+  delete state.reco[ex.id];
+  if(prog){
+    if(ex.type==='body') state.reco[ex.id]='↑ Recommended: +1 rep per set vs last time';
+    else if(topped && inc>0) state.reco[ex.id]=`↑ Recommended: +${inc} kg — you hit ${ex.repsMax} reps on every set last time`;
+    else if(topped && inc<0) state.reco[ex.id]=`↑ Recommended: ${-inc} kg less assistance — you hit ${ex.repsMax} reps on every set`;
+    else state.reco[ex.id]='→ Recommended: same weight, +1 rep on sets below '+ex.repsMax;
+  }
   const arr = [];
   for(let i=0;i<n;i++){
     const t = todays.find(l=>l.setIndex===i);
@@ -882,7 +895,13 @@ function initSets(ex){
     const prev = base ? (base.sets.find(s=>s.setIndex===i) || base.sets[base.sets.length-1]) : null;
     let w = prev ? prev.weight : ex.w;
     if(deload && (scale || !base) && w>0 && ex.type!=='assist') w = roundTo(w*0.6, stepFor(ex));
-    arr.push({ w, reps: prev?prev.reps:(ex.repsMin||1), loggedId:null });
+    let reps = prev?prev.reps:(ex.repsMin||1);
+    if(prog && prev){
+      if(ex.type==='body') reps = prev.reps+1;
+      else if(topped && inc!==0){ w = Math.max(0, +(w+inc).toFixed(1)); reps = ex.repsMin; }
+      else reps = Math.min(ex.repsMax, prev.reps+1);
+    }
+    arr.push({ w, reps, loggedId:null });
   }
   state.sets[ex.id] = arr;
 }
@@ -1104,7 +1123,8 @@ function renderToday(){
     card.innerHTML = `<div class="ex-head"><div class="ex-name">${ex.name}</div><div class="ex-target">${tgt}</div></div>
       ${ex.swapKey?`<div class="ex-swapfor">⇄ ${ex.baseName?('Instead of '+ex.baseName):ex.swapLabel}</div>`:''}
       <div class="ex-note">${note}</div>
-      ${lastTxt?`<div class="ex-last">${lastTxt}</div>`:''}`;
+      ${lastTxt?`<div class="ex-last">${lastTxt}</div>`:''}
+      ${(state.reco&&state.reco[ex.id]&&!state.sets[ex.id].some(x=>x.loggedId))?`<div class="ex-reco">${state.reco[ex.id]}</div>`:''}`;
     const info = infoFor(ex);
     if(info){
       const hb=document.createElement('button'); hb.className='how-btn'; hb.textContent='How';
