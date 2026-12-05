@@ -173,6 +173,7 @@ main{padding:0 12px}
 .switch.on i{background:var(--accent)}
 .switch.on i::after{left:21px;background:#1A1200}
 .deload-hint{flex-basis:100%;margin-top:8px;font-size:.8rem;color:var(--accent);line-height:1.45}
+.st-play{min-width:44px;margin-left:6px}
 .st-tick{width:48px;height:44px;margin-left:8px}
 .ex-reco{margin-top:4px;font-size:.8rem;font-weight:700;color:var(--done)}
 .reco{flex-basis:100%;margin-top:8px;font-size:.8rem;color:var(--muted);line-height:1.45}
@@ -927,10 +928,11 @@ function stallInfo(ex){
 /* ============================================================
    Rest timer — timestamp based, so it stays correct if the screen locks
    ============================================================ */
-let rtEnd=0, rtInt=null, actx=null;
+let rtEnd=0, rtInt=null, actx=null, rtCb=null;
 function startRest(sec){
   const m=Math.floor(sec/60), s=sec%60;
   document.getElementById('rt-lbl').textContent = `Rest ${m}:${String(s).padStart(2,'0')}${REST_LABEL[sec]?' · '+REST_LABEL[sec]:''} — next set at zero`;
+  rtCb = null; flashText('REST DONE','Next set · tap to dismiss');
   rtEnd = Date.now()+sec*1000;
   document.getElementById('resttimer').classList.add('on');
   clearInterval(rtInt); rtInt=setInterval(tickRest,250); tickRest();
@@ -939,7 +941,39 @@ function tickRest(){
   const left = Math.max(0,Math.ceil((rtEnd-Date.now())/1000));
   const m=Math.floor(left/60), s=left%60;
   document.getElementById('rt-time').textContent = m+':'+String(s).padStart(2,'0');
-  if(left<=0){ stopRest(); restDone(); }
+  if(left<=0){ const cb=rtCb; rtCb=null; stopRest(); if(cb) cb(); else restDone(); }
+}
+function flashText(b,sp){ const f=document.getElementById('restflash');
+  f.querySelector('b').textContent=b; f.querySelector('span').textContent=sp; }
+/* ---------- stretch timer: counts down each hold, both sides, all rounds ---------- */
+function holdPlan(S){
+  const t=S.hold||'';
+  const sec = /(\d+)\s*min/.test(t) ? +t.match(/(\d+)\s*min/)[1]*60 : (+((t.match(/(\d+)\s*sec/)||[])[1])||30);
+  const sides = /each side/.test(t) ? 2 : 1;
+  const rounds = +((t.match(/×\s*(\d+)/)||[])[1]) || 1;
+  return {sec, sides, rounds, total: sec*sides*rounds};
+}
+function runStretch(S, onFinish){
+  const P=holdPlan(S), steps=[];
+  for(let r=1;r<=P.rounds;r++) for(let sd=0;sd<P.sides;sd++)
+    steps.push((P.sides>1?(sd?'Right side':'Left side'):'Hold')+(P.rounds>1?` · round ${r}/${P.rounds}`:''));
+  let i=0;
+  const go=()=>{
+    const m=Math.floor(P.sec/60), sc=P.sec%60;
+    document.getElementById('rt-lbl').textContent=`${S.name} · ${steps[i]} · ${m}:${String(sc).padStart(2,'0')}`;
+    rtEnd=Date.now()+P.sec*1000;
+    document.getElementById('resttimer').classList.add('on');
+    clearInterval(rtInt); rtInt=setInterval(tickRest,250); tickRest();
+    rtCb=()=>{
+      i++;
+      if(i<steps.length){ buzz(); flashText('SWITCH', steps[i]+' · next hold starting'); 
+        const f=document.getElementById('restflash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+        clearTimeout(flashT); flashT=setTimeout(()=>f.classList.remove('on'),2500);
+        go(); }
+      else { flashText('STRETCH DONE', S.name+' · logged ✓'); restDone(); if(onFinish) onFinish(); }
+    };
+  };
+  go();
 }
 function stopRest(){ clearInterval(rtInt); rtInt=null; document.getElementById('resttimer').classList.remove('on'); }
 let flashT=null;
@@ -1017,7 +1051,7 @@ function beepTone(){
     });
   }catch(e){}
 }
-document.getElementById('rt-skip').onclick = stopRest;
+document.getElementById('rt-skip').onclick = ()=>{ rtCb=null; stopRest(); };
 document.getElementById('rt-add').onclick  = ()=>{ rtEnd+=30000; tickRest(); };
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && rtInt) tickRest(); });
 
@@ -1259,7 +1293,8 @@ function renderToday(){
     list.forEach(n=>{
       const S = STRETCHES[n];
       const row = document.createElement('div'); row.className='st-row';
-      row.innerHTML = `<div class="st-txt"><b>#${n} ${S.name}</b><span>${S.hold}</span></div>`;
+      const P = holdPlan(S), tot=P.total;
+      row.innerHTML = `<div class="st-txt"><b>#${n} ${S.name}</b><span>${S.hold} · ${Math.floor(tot/60)}:${String(tot%60).padStart(2,'0')} total</span></div>`;
       const hb = document.createElement('button'); hb.className='how-btn'; hb.textContent='How';
       hb.setAttribute('aria-label','How to do the '+S.name);
       hb.onclick = ()=>openHow({name:S.name, type:'cardio', id:'stretch'+n}, S);
@@ -1278,7 +1313,11 @@ function renderToday(){
         entry.id=await addLog(entry); state.logs.push(entry); paintTick();
       };
       paintTick();
-      row.append(hb, tick); st.appendChild(row);
+      const play=document.createElement('button'); play.className='how-btn st-play'; play.textContent='▶';
+      play.setAttribute('aria-label','Start '+S.name+' timer');
+      play.onclick=()=>{ unlockAudio(); haptic(1);
+        runStretch(S, async()=>{ if(!state.logs.find(l=>l.date===todayStr()&&l.exerciseId===sid)) await tick.onclick(); }); };
+      row.append(hb, play, tick); st.appendChild(row);
     });
     if(!list.length) st.insertAdjacentHTML('beforeend', `<div class="ex-note">${p.stretch}</div>`);
     v.appendChild(st);
