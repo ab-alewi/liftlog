@@ -254,9 +254,48 @@ const PHOTOS = {"anglelp": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2
    PROGRAM DATA — edit this block to change your split.
    type: 'heavy' (+5kg) | 'upper' (+2.5kg) | 'iso' (+2kg) | 'body' (+1 rep) | 'cardio' (no weight)
    ============================================================ */
-const PLATE = {1:'#D64545',2:'#4A7CDB',3:'#E8C547',4:'#43A868',5:'#EDEFF2',6:'#8A939E',0:'#9B7BD8'};
+const PLATE = {11:'#D64545',12:'#4A7CDB',13:'#43A868',14:'#8A939E',1:'#D64545',2:'#4A7CDB',3:'#E8C547',4:'#43A868',5:'#EDEFF2',6:'#8A939E',0:'#9B7BD8'};
 
 const PROGRAM = {
+/* ---- Full-body A / B / C, rotated every other day (~40 min incl. warm-up) ----
+   Ids are shared with the old split, so your history and last-time weights carry over.
+   Main lift = straight sets with full rest; letters = supersets (A1 → A2, then rest). */
+11:{title:'Full Body A — Squat + Press',sub:'~40 min · warm-up, 1 main lift, 2 supersets, abs, 3 stretches',ex:[
+  {id:'wu_cardio',name:'Warm-up · Easy bike or row',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'5 min, easy pace — get warm, not tired'},
+  {id:'wu_dynamic',name:'Warm-up · Dynamic mobility',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'2 min: leg swings, arm circles, hip circles, 10 bodyweight squats'},
+  {id:'squat',name:'1 · Squat',sets:3,repsMin:6,repsMax:6,w:75,type:'heavy',note:'First 2 ramp sets: empty bar × 8, ~60% × 5. Chair depth / parallel. Stay tight.'},
+  {id:'incline_bp',name:'A1 · Incline Barbell Press',sets:3,repsMin:5,repsMax:5,w:40,type:'upper',note:'Heavy. Stop 1 rep before failure. Go straight to A2.'},
+  {id:'row_machine',name:'A2 · Row Machine',sets:3,repsMin:8,repsMax:10,w:35,type:'upper',note:'Squeeze shoulder blades back. Then rest.'},
+  {id:'lateral',name:'B1 · Side Lateral Raise',sets:3,repsMin:10,repsMax:12,w:8,type:'iso',note:'No swinging. Go straight to B2.'},
+  {id:'bb_curl',name:'B2 · Barbell Curl',sets:3,repsMin:6,repsMax:8,w:20,type:'iso',note:'Strict form. Then rest.'},
+  {id:'ab_wheel_mon',name:'C · Ab Wheel Rollout',sets:3,repsMin:8,repsMax:12,w:0,type:'body',note:'Keep back rounded.'}
+],stretch:'#1 Quad · #4 Chest · #3 Lat'},
+12:{title:'Full Body B — Deadlift + Pull',sub:'~40 min · warm-up, 1 main lift, 2 supersets, abs, 3 stretches',ex:[
+  {id:'wu_cardio',name:'Warm-up · Easy bike or row',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'5 min, easy pace — get warm, not tired'},
+  {id:'wu_dynamic',name:'Warm-up · Dynamic mobility',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'2 min: leg swings, arm circles, hip circles, 10 bodyweight squats'},
+  {id:'deadlift',name:'1 · Deadlift',sets:3,repsMin:4,repsMax:5,w:70,type:'heavy',note:'Socks/flat shoes. First 2 ramp sets: ~50% × 5, ~75% × 3.'},
+  {id:'military',name:'A1 · Military Press',sets:3,repsMin:6,repsMax:8,w:30,type:'upper',note:'Standing barbell. DB if rack busy. Go straight to A2.'},
+  {id:'pullup',name:'A2 · Wide-Grip Pull-Up',sets:3,repsMin:6,repsMax:8,w:0,type:'body',note:'Band/machine assist if needed. Then rest.'},
+  {id:'leg_curl',name:'B1 · Lying Leg Curl',sets:3,repsMin:10,repsMax:12,w:25,type:'iso',note:'Slow eccentric. Go straight to B2.'},
+  {id:'pushdown',name:'B2 · Tricep Pushdown',sets:3,repsMin:10,repsMax:12,w:20,type:'iso',note:'Pin elbows to sides. Then rest.'},
+  {id:'cable_crunch',name:'C · Cable Crunch',sets:3,repsMin:12,repsMax:15,w:25,type:'iso',note:'Kneeling. Deep crunch.'}
+],stretch:'#9 Hamstring · #14 Glute · #5 Shoulder'},
+13:{title:'Full Body C — Hinge + Pump',sub:'~40 min · warm-up, 1 main lift, 3 supersets, 3 stretches',ex:[
+  {id:'wu_cardio',name:'Warm-up · Easy bike or row',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'5 min, easy pace — get warm, not tired'},
+  {id:'wu_dynamic',name:'Warm-up · Dynamic mobility',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'2 min: leg swings, arm circles, hip circles, 10 bodyweight squats'},
+  {id:'rdl',name:'1 · DB RDL',sets:3,repsMin:8,repsMax:8,w:26,type:'heavy',note:'First ramp set: light × 8. Keep close to shins (hip hinge).'},
+  {id:'flat_machine',name:'A1 · Flat Machine Press',sets:3,repsMin:10,repsMax:12,w:30,type:'upper',note:'3 sec down. Go straight to A2.'},
+  {id:'facepull',name:'A2 · Face Pull',sets:3,repsMin:15,repsMax:20,w:15,type:'iso',note:'Pull to forehead. Then rest.'},
+  {id:'leg_ext',name:'B1 · Leg Extension',sets:3,repsMin:10,repsMax:12,w:30,type:'iso',note:'Go straight to B2.'},
+  {id:'rear_delt',name:'B2 · Rear Delt Fly',sets:3,repsMin:12,repsMax:15,w:8,type:'iso',note:'Reverse pec deck or bent-over. Then rest.'},
+  {id:'hammer',name:'C1 · Hammer Curl (DB)',sets:3,repsMin:10,repsMax:12,w:10,type:'iso',note:'Neutral grip. Go straight to C2.'},
+  {id:'leg_raise',name:'C2 · Leg Raise',sets:3,repsMin:10,repsMax:12,w:0,type:'body',note:"Captain's chair. Then rest."}
+],stretch:'#11 Hip flexor · #4 Chest · #7 Bicep'},
+14:{title:'Cardio — Rest Day',sub:'Between lifting days · 2–3× a week · keep it easy',ex:[
+  {id:'zone2',name:'Easy cardio · 30–40 min',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Brisk walk, easy bike or light jog — you can still talk. Counts toward 150 min/week.'},
+  {id:'hiit',name:'Optional · HIIT bike 10 min',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Once a week max. 20s fast / 10s slow. Skip in a deload round.'}
+],stretch:'#2 Calf · #9 Hamstring · #11 Hip flexor'},
+/* ---- old 6-day split: kept only so older history keeps its labels ---- */
 1:{title:'Chest — Strength',sub:'Upper chest thickness · Brooks on',ex:[
   {id:'incline_bp',name:'A1 · Incline Barbell Press',sets:3,repsMin:5,repsMax:5,w:40,type:'upper',note:'Heavy. Stop 1 rep before failure.'},
   {id:'ab_wheel_mon',name:'A2 · Ab Wheel Rollout',sets:3,repsMin:8,repsMax:12,w:0,type:'body',note:'Keep back rounded.'},
@@ -797,13 +836,14 @@ function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem
    Rounds 1-5 Build, 6 Push, 7 Deload. Counted from logged sessions, not calendar weeks,
    so skipped days never push you into a deload early. Logs are untouched; only a small setting is kept. */
 const MODE = ['','Build','Build','Build','Build','Build','Push','Deload'];
-const ROTATION = [1,2,3,4,5,6];                 // Mon..Sat plan days; Sunday mobility sits outside the rotation
+const ROTATION = [11,12,13];                    // Full Body A → B → C; cardio, mobility and the old split sit outside it
+const CARDIO_DAY = 14;
 const sessionDayOf = l => (l.day!==undefined ? l.day : dateFromStr(l.date).getDay());
 /* training-session dates (one per date), oldest first: [{date, day}] */
 function trainingSessions(){
   const by={};
   state.logs.forEach(l=>{ if(String(l.exerciseId).startsWith('stretch')) return;   // a stretch alone isn't a session
-    const d=sessionDayOf(l); if(d>=1&&d<=6&&!by[l.date]) by[l.date]=d; });
+    const d=sessionDayOf(l); if(ROTATION.includes(d)&&!by[l.date]) by[l.date]=d; });
   return Object.keys(by).sort().map(date=>({date, day:by[date]}));
 }
 function rotAnchor(){ try{ return JSON.parse(lsGet('liftlog.rotAnchor')||'null'); }catch(e){ return null; } }
@@ -815,7 +855,7 @@ function sessionsDone(){
 }
 function rotIndex(){ return Math.floor(sessionsDone()/ROTATION.length); }     // absolute round number, 0-based
 function cycleWeek(){ return (rotIndex()%7)+1; }                              // 1..7
-function sessionInRound(){ return sessionsDone()%ROTATION.length + 1; }       // 1..6
+function sessionInRound(){ return sessionsDone()%ROTATION.length + 1; }       // 1..3
 function isDeload(){
   try{ const o = JSON.parse(lsGet('liftlog.deloadOverride')||'null');
     if(o && o.rot===rotIndex()) return !!o.on; }catch(e){}
@@ -824,12 +864,21 @@ function isDeload(){
 /* which workout is up today: what you logged today, else the one after your last session */
 function nextDay(){
   const today=todayStr();
-  const t = state.logs.find(l=>l.date===today && sessionDayOf(l)>=1 && sessionDayOf(l)<=6);
+  const t = state.logs.find(l=>l.date===today && ROTATION.includes(sessionDayOf(l)));
   if(t) return sessionDayOf(t);
   const past = trainingSessions().filter(s=>s.date<today);
-  if(!past.length) return 1;
+  if(!past.length) return ROTATION[0];
   const i = ROTATION.indexOf(past[past.length-1].day);
   return ROTATION[(i+1)%ROTATION.length];
+}
+/* what to open today: lifted yesterday → cardio rest day; otherwise the next lift */
+function recommendedDay(){
+  const today=todayStr();
+  const t = state.logs.find(l=>l.date===today && !String(l.exerciseId).startsWith('stretch'));
+  if(t) return sessionDayOf(t);
+  const past = trainingSessions().filter(s=>s.date<today);
+  if(past.length && daysBetween(dateFromStr(past[past.length-1].date), dateFromStr(today))<=1) return CARDIO_DAY;
+  return nextDay();
 }
 
 /* ---------- weight helpers ---------- */
@@ -1062,7 +1111,7 @@ function renderWeekChip(){
   c.classList.toggle('deload', isDeload());
 }
 document.getElementById('weekchip').onclick = ()=>{
-  const n = prompt('Which round of your 7-round cycle are you in? (1–7)\n1 round = all 6 workouts · 1–5 Build · 6 Push · 7 Deload\nToday starts that round.', cycleWeek());
+  const n = prompt('Which round of your 7-round cycle are you in? (1–7)\n1 round = workouts A + B + C · 1–5 Build · 6 Push · 7 Deload\nToday starts that round.', cycleWeek());
   if(n===null) return;
   const k = parseInt(n,10);
   if(!(k>=1&&k<=7)){ alert('Enter a number from 1 to 7.'); return; }
@@ -1104,7 +1153,7 @@ document.getElementById('howsheet').onclick = e=>{ if(e.target.id==='howsheet') 
 /* what the history says about today: last session, gap, rest advice (every other day) */
 function recommendation(){
   const today=todayStr();
-  if(state.logs.some(l=>l.date===today)) return null;          // already training today
+  if(state.logs.some(l=>l.date===today && !String(l.exerciseId).startsWith('stretch'))) return null;   // already training today
   const past=trainingSessions().filter(s=>s.date<today);
   if(!past.length) return null;
   const last=past[past.length-1];
@@ -1112,7 +1161,7 @@ function recommendation(){
   const lastName=PROGRAM[last.day].title.split('—')[0].trim();
   const nextName=PROGRAM[nextDay()].title.split('—')[0].trim();
   const ago = gap===1?'yesterday':gap+' days ago';
-  if(gap<=1) return {rest:true, text:`Last: ${lastName} ${ago}. Rest day recommended — next up is ${nextName}. You can still train it if you feel fresh.`};
+  if(gap<=1) return {rest:true, text:`Last lift: ${lastName} ${ago}. Rest day from lifting — do 30–40 min easy cardio. Next lift: ${nextName} (pick it in the menu if you feel fresh).`};
   if(gap>=5) return {rest:false, text:`Last: ${lastName} ${ago}. Next up: ${nextName}. It's been a while, so start at last time's weights and focus on form.`};
   return {rest:false, text:`Last: ${lastName} ${ago}. Today: ${nextName}.`};
 }
@@ -1124,10 +1173,10 @@ function renderToday(){
   banner.className='banner';
   banner.style.setProperty('--plate', PLATE[state.day]);
   const deload = isDeload(), wk = cycleWeek();
-  banner.innerHTML = `<div class="plate-dot"></div><div class="main"><b>${ROTATION.includes(state.day)?'Workout '+state.day+'/6 — ':''}${p.title}</b><span>${p.sub}</span></div>
-    <div class="cycle-row"><div class="wk">Round ${wk} of 7 · ${MODE[wk]} · ${sessionInRound()}/6</div>
+  banner.innerHTML = `<div class="plate-dot"></div><div class="main"><b>${p.title}</b><span>${p.sub}</span></div>
+    <div class="cycle-row"><div class="wk">Round ${wk} of 7 · ${MODE[wk]} · ${sessionInRound()}/${ROTATION.length}</div>
       <button class="switch${deload?' on':''}" id="deloadsw" aria-label="Deload week">Deload <i></i></button></div>
-    ${deload?`<div class="deload-hint">Deload round: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Walk instead of HIIT/bike. Do the Sunday mobility flow 3× this round.</div>`:''}`;
+    ${deload?`<div class="deload-hint">Deload round: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Easy walk instead of HIIT. Do the mobility flow 2–3× this round.</div>`:''}`;
   const rc=recommendation();
   if(rc) banner.insertAdjacentHTML('beforeend',`<div class="reco${rc.rest?' rest':''}">${rc.rest?'😴 ':'▶ '}${rc.text}</div>`);
   v.appendChild(banner);
@@ -1280,7 +1329,13 @@ function renderToday(){
       const id = await addLog(entry);
       entry.id=id; state.logs.push(entry); s.loggedId=id;
       paint();
-      if(ex.type!=='cardio') startRest(restFor(ex));
+      if(ex.type!=='cardio'){
+        const m = /^([A-Z])(\d) ·/.exec(baseEx.name||ex.name);
+        const pairNext = m && p.ex.some(e=>e.name.startsWith(m[1]+(+m[2]+1)+' ·'));
+        if(pairNext){ startRest(15); document.getElementById('rt-lbl').textContent='Superset — go to '+m[1]+(+m[2]+1)+' now'; }
+        else if(m && +m[2]>1) startRest(90);
+        else startRest(restFor(ex));
+      }
     }
     paint();
   });
@@ -1456,8 +1511,8 @@ document.getElementById('tab-history').onclick=()=>setTab('history');
 document.getElementById('tab-export').onclick=()=>setTab('export');
 
 const dp=document.getElementById('daypick');
-[1,2,3,4,5,6,0].forEach(d=>{const o=document.createElement('option');o.value=d;
-  o.textContent=(d?d+' · ':'')+PROGRAM[d].title.split('—')[0].trim();dp.appendChild(o)});
+[11,12,13,14,0].forEach(d=>{const o=document.createElement('option');o.value=d;
+  o.textContent=PROGRAM[d].title.split('—')[0].trim();dp.appendChild(o)});
 dp.value=state.day;
 dp.onchange=()=>{state.day=+dp.value;state.sets={};setTab('today');};
 
@@ -1465,10 +1520,10 @@ dp.onchange=()=>{state.day=+dp.value;state.sets={};setTab('today');};
 let bootDate=todayStr();
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible' || todayStr()===bootDate) return;
-  bootDate=todayStr(); state.day=nextDay(); dp.value=state.day; state.sets={};
+  bootDate=todayStr(); state.day=recommendedDay(); dp.value=state.day; state.sets={};
   loadSwaps(); renderWeekChip(); setTab('today');
 });
-openDB().then(getAllLogs).then(logs=>{state.logs=logs;state.day=nextDay();dp.value=state.day;
+openDB().then(getAllLogs).then(logs=>{state.logs=logs;state.day=recommendedDay();dp.value=state.day;
   loadSwaps();renderWeekChip();setTab('today');});
 </script>
 <script>
