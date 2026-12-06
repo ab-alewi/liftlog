@@ -258,31 +258,41 @@ const PLATE = {1:'#D64545',2:'#4A7CDB',3:'#E8C547',4:'#43A868',5:'#EDEFF2',6:'#8
 
 const PROGRAM = {
 1:{title:'Chest — Strength',sub:'Upper chest thickness · Brooks on',ex:[
-  {id:'incline_bp',name:'A1 · Incline Barbell Press',sets:3,repsMin:5,repsMax:5,w:40,type:'upper',note:'Heavy. Stop 1 rep before failure.'},
+  {id:'wu_cardio',name:'Warm-up · 5 min',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Easy bike or row, then 1 min leg swings + arm circles'},
+  {id:'tspine',name:'Mobility · Thoracic Rotation',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'8 reps / side · opens chest and upper back before pressing'},
+  {id:'incline_bp',name:'A1 · Incline Barbell Press',sets:3,repsMin:5,repsMax:5,w:40,type:'upper',note:'Ramp first: empty bar × 8, ~70% × 4. Heavy. Stop 1 rep before failure.'},
   {id:'ab_wheel_mon',name:'A2 · Ab Wheel Rollout',sets:3,repsMin:8,repsMax:12,w:0,type:'body',note:'Keep back rounded.'},
   {id:'flat_machine',name:'B1 · Flat Machine Press',sets:3,repsMin:10,repsMax:12,w:30,type:'upper',note:'3 sec down / slow eccentric.'},
   {id:'pec_deck',name:'B2 · Pec Deck (Fly)',sets:3,repsMin:12,repsMax:15,w:25,type:'iso',note:'Squeeze elbows together.'},
   {id:'z3_bike',name:'Zone 3 Bike Finisher',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'10 min steady · HR 130–150 bpm'}
 ],stretch:'#4 Chest Stretch · #15 Abdominal Stretch'},
 2:{title:'Pull — Back + Rear Delts',sub:'Posture & thickness · swap to socks/flat shoes',ex:[
-  {id:'deadlift',name:'1 · Deadlift',sets:3,repsMin:4,repsMax:5,w:70,type:'heavy',note:'Socks/flat shoes only.'},
+  {id:'wu_cardio',name:'Warm-up · 5 min',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Easy bike or row, then 1 min leg swings + arm circles'},
+  {id:'deadlift',name:'1 · Deadlift',sets:3,repsMin:4,repsMax:5,w:70,type:'heavy',note:'Socks/flat shoes only. Ramp first: ~50% × 5, ~75% × 3.'},
   {id:'pullup',name:'A1 · Wide-Grip Pull-Up',sets:3,repsMin:6,repsMax:8,w:0,type:'body',note:'Band/machine assist if needed.'},
   {id:'facepull',name:'A2 · Face Pull',sets:3,repsMin:15,repsMax:20,w:15,type:'iso',note:'Pull to forehead. Shoulder health.'},
-  {id:'row_machine',name:'B1 · Row Machine',sets:3,repsMin:8,repsMax:10,w:35,type:'upper',note:'Squeeze shoulder blades back.'}
+  {id:'row_machine',name:'B1 · Row Machine',sets:3,repsMin:8,repsMax:10,w:35,type:'upper',note:'Squeeze shoulder blades back.'},
+  {id:'deadhang',name:'Mobility · Dead Hang',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'2 × 30 sec · decompresses spine and shoulders'}
 ],stretch:'#9 Hamstring · #3 Lat · #12 Upper Back'},
 3:{title:'Shoulders — Full',sub:'Overhead strength + balanced delts',ex:[
-  {id:'military',name:'A1 · Military Press',sets:3,repsMin:6,repsMax:8,w:30,type:'upper',note:'Standing barbell. DB if rack busy.'},
+  {id:'wu_cardio',name:'Warm-up · 5 min',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Easy bike or row, then 1 min leg swings + arm circles'},
+  {id:'tspine',name:'Mobility · Thoracic Rotation',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'8 reps / side · better overhead position'},
+  {id:'military',name:'A1 · Military Press',sets:3,repsMin:6,repsMax:8,w:30,type:'upper',note:'Standing barbell. DB if rack busy. Ramp first: empty bar × 8.'},
   {id:'rear_delt',name:'A2 · Rear Delt Fly',sets:3,repsMin:12,repsMax:15,w:8,type:'iso',note:'Bent-over or reverse pec deck.'},
   {id:'lateral',name:'B1 · Side Lateral Raise',sets:3,repsMin:10,repsMax:12,w:8,type:'iso',note:'No swinging.'},
   {id:'ab_wheel_wed',name:'B2 · Ab Wheel Rollout',sets:3,repsMin:8,repsMax:10,w:0,type:'body',note:'Control the movement.'}
 ],stretch:'#5 Shoulder · #8 Neck'},
 4:{title:'Legs — Heavy + Complete',sub:'Squat strength · swap to socks/flat shoes',ex:[
-  {id:'squat',name:'1 · Squat',sets:3,repsMin:6,repsMax:6,w:75,type:'heavy',note:'Chair depth / parallel. Stay tight.'},
+  {id:'wu_cardio',name:'Warm-up · 5 min',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Easy bike or row, then 1 min leg swings + arm circles'},
+  {id:'hip9090',name:'Mobility · Hip 90/90',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'45 sec / side · hip rotation for squat depth'},
+  {id:'deepsquat',name:'Mobility · Deep Squat Hold',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'1 min, hold a post · ankles and hips'},
+  {id:'squat',name:'1 · Squat',sets:3,repsMin:6,repsMax:6,w:75,type:'heavy',note:'Ramp first: empty bar × 8, ~60% × 5. Chair depth / parallel. Stay tight.'},
   {id:'rdl',name:'A1 · DB RDL',sets:3,repsMin:8,repsMax:8,w:26,type:'heavy',note:'Keep close to shins (hip hinge).'},
   {id:'leg_curl',name:'A2 · Lying Leg Curl',sets:3,repsMin:10,repsMax:12,w:25,type:'iso',note:'Slow eccentric.'},
   {id:'calf',name:'B1 · Smith Calf Raise',sets:3,repsMin:12,repsMax:15,w:75,type:'iso',note:'PAUSE at bottom. No bounce.'}
 ],stretch:'#1 Quad · #14 Glute · #2 Calf · #9 Hamstring'},
 5:{title:'Arms — Pump',sub:'Balanced biceps & triceps',ex:[
+  {id:'wu_cardio',name:'Warm-up · 5 min',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Easy bike or row, then 1 min leg swings + arm circles'},
   {id:'cgbp',name:'A1 · Close-Grip Bench',sets:3,repsMin:8,repsMax:10,w:35,type:'upper',note:'Elbows tucked to sides.'},
   {id:'bb_curl',name:'A2 · Barbell Curl',sets:3,repsMin:6,repsMax:8,w:20,type:'iso',note:'Heavy. Strict form.'},
   {id:'pushdown',name:'B1 · Tricep Pushdown',sets:3,repsMin:10,repsMax:12,w:20,type:'iso',note:'Pin elbows to sides.'},
@@ -294,8 +304,10 @@ const PROGRAM = {
   {id:'leg_ext',name:'A1 · Leg Extension',sets:3,repsMin:10,repsMax:12,w:30,type:'iso',note:'Extra quad volume.'},
   {id:'ab_wheel_sat',name:'A2 · Ab Wheel Rollout',sets:3,repsMin:8,repsMax:12,w:0,type:'body',note:'Core strength.'},
   {id:'leg_raise',name:'A3 · Leg Raise',sets:3,repsMin:10,repsMax:12,w:0,type:'body',note:"Captain's chair."},
-  {id:'hip_flexor',name:'Hip Flexor Stretch (mandatory)',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Lunge position · 2 min total'}
-],stretch:''},
+  {id:'hip_flexor',name:'Hip Flexor Stretch (mandatory)',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'Lunge position · 2 min total'},
+  {id:'foam',name:'Mobility · Foam Roll',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'3 min · quads, IT band, upper back, lats — great after running'}
+],stretch:'#2 Calf · #12 Upper Back'},
+/* no longer in the menu — its moves now live inside the 6 days; kept for older history */
 0:{title:'Rest + Mobility',sub:'Eat well, sleep, recover · 15-min flow',ex:[
   {id:'foam',name:'Foam Roll — quads, IT band, upper back, lats',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'5 min total'},
   {id:'hip9090',name:'Hip 90/90 Stretch',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'60 sec / side'},
@@ -1133,7 +1145,7 @@ function renderToday(){
   banner.innerHTML = `<div class="plate-dot"></div><div class="main"><b>${ROTATION.includes(state.day)?'Workout '+state.day+'/6 — ':''}${p.title}</b><span>${p.sub}</span></div>
     <div class="cycle-row"><div class="wk">Round ${wk} of 7 · ${MODE[wk]} · ${sessionInRound()}/6</div>
       <button class="switch${deload?' on':''}" id="deloadsw" aria-label="Deload week">Deload <i></i></button></div>
-    ${deload?`<div class="deload-hint">Deload round: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Walk instead of HIIT/bike. Do the Sunday mobility flow 3× this round.</div>`:''}`;
+    ${deload?`<div class="deload-hint">Deload round: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Easy walk instead of HIIT/bike, and keep runs easy this round.</div>`:''}`;
   const rc=recommendation();
   if(rc) banner.insertAdjacentHTML('beforeend',`<div class="reco${rc.rest?' rest':''}">${rc.rest?'😴 ':'▶ '}${rc.text}</div>`);
   v.appendChild(banner);
@@ -1462,7 +1474,7 @@ document.getElementById('tab-history').onclick=()=>setTab('history');
 document.getElementById('tab-export').onclick=()=>setTab('export');
 
 const dp=document.getElementById('daypick');
-[1,2,3,4,5,6,0].forEach(d=>{const o=document.createElement('option');o.value=d;
+[1,2,3,4,5,6].forEach(d=>{const o=document.createElement('option');o.value=d;
   o.textContent=(d?d+' · ':'')+PROGRAM[d].title.split('—')[0].trim();dp.appendChild(o)});
 dp.value=state.day;
 dp.onchange=()=>{state.day=+dp.value;state.sets={};setTab('today');};
