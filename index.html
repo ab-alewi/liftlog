@@ -297,7 +297,7 @@ const PROGRAM = {
   {id:'bb_curl',name:'A2 · Barbell Curl',sets:3,repsMin:6,repsMax:8,w:20,type:'iso',note:'Heavy. Strict form.'},
   {id:'pushdown',name:'B1 · Tricep Pushdown',sets:3,repsMin:10,repsMax:12,w:20,type:'iso',note:'Pin elbows to sides.'},
   {id:'hammer',name:'B2 · Hammer Curl (DB)',sets:3,repsMin:10,repsMax:12,w:10,type:'iso',note:'Neutral grip. Brachialis.'},
-  {id:'cable_crunch',name:'C1 · Cable Crunch',sets:3,repsMin:12,repsMax:15,w:25,type:'iso',note:'Kneeling. Deep crunch.'}
+  {id:'ab_wheel_fri',name:'C1 · Ab Wheel Rollout',sets:3,repsMin:8,repsMax:12,w:0,type:'body',note:'Keep back rounded. Swap → Cable crunch if your lower back is tired.'}
 ],stretch:'#6 Tricep · #7 Bicep'},
 6:{title:'Cardio + Gap Day',sub:'HIIT first, then 3 rounds of the circuit',ex:[
   {id:'hiit',name:'HIIT Bike — 10 min',sets:1,repsMin:0,repsMax:0,w:0,type:'cardio',note:'20s fast / 10s slow'},
@@ -406,6 +406,7 @@ const ALTS = {
     {key:'machine', name:'Biceps curl machine (neutral grip)', type:'iso', w:15, note:'Thumbs-up grip if the handles allow.'}
   ],
   cable_crunch: AB_ALTS,
+  ab_wheel_fri: [{key:'cablecrunch', name:'Cable Crunch', type:'iso', w:25, note:'Kneeling. Deep crunch.'}, ...AB_ALTS],
   hiit:[
     {key:'elliptical', name:'Elliptical HIIT — 10 min', type:'cardio', w:0, note:'20s fast / 10s slow'},
     {key:'stair', name:'StairMaster HIIT — 10 min', type:'cardio', w:0, note:'20s fast / 10s slow (levels up/down)'}
@@ -513,7 +514,7 @@ const INFO = {
            'Unrack, lower to your upper chest in 2 seconds, elbows about 45° from your body.',
            'Press up and slightly back over your face. Stop 1 rep before failure.'],
     tip:'Heavy day: use a spotter or the safety arms.'},
-  ab_wheel_mon:AB_WHEEL_INFO, ab_wheel_wed:AB_WHEEL_INFO, ab_wheel_sat:AB_WHEEL_INFO,
+  ab_wheel_mon:AB_WHEEL_INFO, ab_wheel_wed:AB_WHEEL_INFO, ab_wheel_sat:AB_WHEEL_INFO, ab_wheel_fri:AB_WHEEL_INFO,
   flat_machine:{photo:'chestpress', q:'seated chest press machine form',
     steps:['Set the seat so the handles line up with your mid-chest.',
            'Back flat against the pad, shoulder blades pinched.',
@@ -726,7 +727,7 @@ const SKETCH = {
   mat:     {label:'Mat', svg:SK('<path d="M20 80 L150 80 Q180 80 180 60 Q180 42 160 42 Q142 42 142 60 L142 80"/><line x1="20" y1="80" x2="20" y2="70"/>','Exercise mat')},
   roller:  {label:'Foam roller', svg:SK('<ellipse cx="50" cy="55" rx="14" ry="30"/><line x1="50" y1="25" x2="150" y2="25"/><line x1="50" y1="85" x2="150" y2="85"/><path d="M150 25 A14 30 0 0 1 150 85"/><line x1="80" y1="25" x2="80" y2="85"/><line x1="110" y1="25" x2="110" y2="85"/>','Foam roller')}
 };
-const SKETCH_FOR = {ab_wheel_mon:'abwheel', ab_wheel_wed:'abwheel', ab_wheel_sat:'abwheel', deadlift:'barbell',
+const SKETCH_FOR = {ab_wheel_mon:'abwheel', ab_wheel_wed:'abwheel', ab_wheel_sat:'abwheel', ab_wheel_fri:'abwheel', deadlift:'barbell',
   facepull:'cable', leg_curl:'lyingcurl', calf:'smith', bb_curl:'barbell', pushdown:'cable', cable_crunch:'cable',
   hip_flexor:'mat', foam:'roller', hip9090:'mat', tspine:'mat', deepsquat:'mat',
   rear_delt:'dumbbell', lateral:'dumbbell', rdl:'dumbbell', hammer:'dumbbell', dbcurl:'dumbbell', dbrdl:'dumbbell',
