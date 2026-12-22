@@ -1478,16 +1478,25 @@ const dp=document.getElementById('daypick');
 [1,2,3,4,5,6].forEach(d=>{const o=document.createElement('option');o.value=d;
   o.textContent=(d?d+' · ':'')+PROGRAM[d].title.split('—')[0].trim();dp.appendChild(o)});
 dp.value=state.day;
-dp.onchange=()=>{state.day=+dp.value;state.sets={};setTab('today');};
+dp.onchange=()=>{state.day=+dp.value;state.manualPick=todayStr();state.sets={};setTab('today');};
 
 /* boot */
 let bootDate=todayStr();
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible' || todayStr()===bootDate) return;
-  bootDate=todayStr(); state.day=nextDay(); dp.value=state.day; state.sets={};
-  loadSwaps(); renderWeekChip(); setTab('today');
-});
-openDB().then(getAllLogs).then(logs=>{state.logs=logs;state.day=nextDay();dp.value=state.day;
+/* whenever the app comes back to the screen, re-pick today's workout from history,
+   unless you chose one yourself today or already logged today */
+function refreshDay(){
+  const today=todayStr(), newDay = today!==bootDate;
+  bootDate=today;
+  if(!newDay && state.manualPick===today) return;
+  const want=nextDay();
+  if(newDay || want!==state.day){ state.manualPick=null; state.day=want; dp.value=want; state.sets={};
+    loadSwaps(); renderWeekChip(); if(state.tab==='today'||newDay) setTab('today'); }
+  else renderWeekChip();
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && state.loaded) refreshDay(); });
+window.addEventListener('pageshow',()=>{ if(state.loaded) refreshDay(); });
+window.addEventListener('focus',()=>{ if(state.loaded) refreshDay(); });
+openDB().then(getAllLogs).then(logs=>{state.logs=logs;state.loaded=true;state.day=nextDay();dp.value=state.day;
   loadSwaps();renderWeekChip();setTab('today');});
 </script>
 <script>
