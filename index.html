@@ -841,8 +841,20 @@ function nextDay(){
   if(t) return sessionDayOf(t);
   const past = trainingSessions().filter(s=>s.date<today);
   if(!past.length) return 1;
-  const i = ROTATION.indexOf(past[past.length-1].day);
-  return ROTATION[(i+1)%ROTATION.length];
+  // recommend the workout you've gone longest without (never done = first);
+  // ties go to whichever comes next in the rotation after your last session
+  const lastDone={}; past.forEach(s=>{ lastDone[s.day]=s.date; });
+  const start = ROTATION.indexOf(past[past.length-1].day)+1;
+  let best=null, bestDate=null;
+  for(let k=0;k<ROTATION.length;k++){
+    const d=ROTATION[(start+k)%ROTATION.length], ld=lastDone[d]||'';
+    if(best===null || ld<bestDate){ best=d; bestDate=ld; }
+  }
+  return best;
+}
+function daysSinceDone(day){
+  const past=trainingSessions().filter(s=>s.date<todayStr() && s.day===day);
+  return past.length ? daysBetween(dateFromStr(past[past.length-1].date), dateFromStr(todayStr())) : null;
 }
 
 /* ---------- weight helpers ---------- */
@@ -1123,7 +1135,8 @@ function recommendation(){
   const last=past[past.length-1];
   const gap=daysBetween(dateFromStr(last.date), dateFromStr(today));
   const lastName=PROGRAM[last.day].title.split('—')[0].trim();
-  const nextName=PROGRAM[nextDay()].title.split('—')[0].trim();
+  const nd=nextDay(), since=daysSinceDone(nd);
+  const nextName=PROGRAM[nd].title.split('—')[0].trim()+(since!==null?` (last done ${since} days ago)`:' (not done yet)');
   const ago = gap===1?'yesterday':gap+' days ago';
   // target: 4 sessions a week → count sessions in the last 7 days (today excluded)
   const from=new Date(dateFromStr(today)); from.setDate(from.getDate()-6);
