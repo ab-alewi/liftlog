@@ -1148,6 +1148,19 @@ function recommendation(){
   if(gap>=5) return {rest:false, text:`Last: ${lastName} ${ago}${wk}. Next up: ${nextName}. It's been a while, so start at last time's weights and focus on form.`};
   return {rest:false, text:`Last: ${lastName} ${ago}${wk}. Today: ${nextName}.`};
 }
+/* tells you where you are relative to the deload, which switches on and off by itself */
+function deloadNote(){
+  const pos=sessionsDone()%(7*ROTATION.length), start=6*ROTATION.length;
+  if(pos>=start){
+    if(!isDeload()) return '';                                 // switched off by hand
+    const left=7*ROTATION.length-pos;
+    return left===1 ? 'Last deload workout. Normal weights come back automatically next session.'
+                    : `Deload workout ${sessionInRound()}/6. Normal weights come back automatically after ${left} workouts.`;
+  }
+  const left=start-pos;
+  if(left===1) return 'Last workout before your deload. Deload switches on automatically next session.';
+  return left<=ROTATION.length ? `Deload switches on automatically after ${left} more workouts.` : '';
+}
 function renderToday(){
   const v = document.getElementById('view');
   const p = PROGRAM[state.day];
@@ -1162,6 +1175,8 @@ function renderToday(){
     ${deload?`<div class="deload-hint">Deload round: 60% weights · 2 sets · same reps · should feel easy (RPE 4–5). Easy walk instead of HIIT/bike, and keep runs easy this round.</div>`:''}`;
   const rc=recommendation();
   if(rc) banner.insertAdjacentHTML('beforeend',`<div class="reco${rc.rest?' rest':''}">${rc.rest?'😴 ':'▶ '}${rc.text}</div>`);
+  const dn=deloadNote();
+  if(dn) banner.insertAdjacentHTML('beforeend',`<div class="reco" id="deloadnote">🔄 ${dn}</div>`);
   v.appendChild(banner);
   banner.querySelector('#deloadsw').onclick = ()=>{
     lsSet('liftlog.deloadOverride', JSON.stringify({rot:rotIndex(), on:!deload}));
